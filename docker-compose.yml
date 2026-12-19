@@ -1,0 +1,23 @@
+name: lemon-predictor
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lemon-predictor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lemon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lemon_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-lemon_predictor_db}
+    ports:
+      - "${POSTGRES_PORT:-5449}:5432"
+    volumes:
+      - lemon_predictor_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lemon} -d ${POSTGRES_DB:-lemon_predictor_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  lemon_predictor_pgdata:
