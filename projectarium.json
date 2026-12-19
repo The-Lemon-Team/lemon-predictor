@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "slug": "lemon-predictor",
+  "name": "Lemon Predictor",
+  "shortName": "Predictor",
+  "tagline": "Verifiable Predictions Vertical Feed & Google Drive Bus",
+  "icon": "trending-up",
+  "color": "#7c3aed",
+  "ports": {
+    "web": 4280,
+    "api": 3080,
+    "db": 5449
+  },
+  "healthPath": {
+    "web": "/",
+    "api": "/api/health"
+  },
+  "start": {
+    "dev": "pnpm run dev",
+    "api": "pnpm run dev:server",
+    "web": "pnpm run dev:web"
+  }
+}

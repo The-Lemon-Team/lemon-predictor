@@ -1,0 +1,22 @@
+{
+  "name": "lemon-predictor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Predictions Tracker & Vertical Timeline Feed for LemonStack with Hybrid Google Drive Bus",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"pnpm run dev:server\" \"pnpm run dev:web\"",
+    "dev:server": "pnpm --dir server dev",
+    "dev:web": "pnpm --dir web dev",
+    "build": "pnpm --dir server build && pnpm --dir web build",
+    "build:server": "pnpm --dir server build",
+    "build:web": "pnpm --dir web build",
+    "test": "pnpm --dir server test && pnpm --dir web test",
+    "test:server": "pnpm --dir server test",
+    "test:web": "pnpm --dir web test",
+    "sync:gdrive": "pnpm --dir server sync:gdrive",
+    "db:up:remote": "DOCKER_HOST=tcp://192.168.1.100:2375 docker compose up -d postgres"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
