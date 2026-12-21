@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { DailyUpdateRecord, TopicOverview } from '../types';
+import { InternalQuestOverlaySlot } from './InternalQuestOverlaySlot';
 import { DomainMetricsCard } from './DomainMetricsCard';
 
 export interface PredictionDetailModalProps {
@@ -91,6 +92,12 @@ export const PredictionDetailModal: React.FC<PredictionDetailModalProps> = ({
                 <span>·</span>
                 <span>Confidence: {Math.round(update.confidenceScore * 100)}%</span>
               </div>
+              <InternalQuestOverlaySlot
+                system="predictor"
+                entityId={update.topicId}
+                dateKey={update.date}
+                className="mt-1.5"
+              />
             </div>
           </div>
 

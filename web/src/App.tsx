@@ -32,7 +32,13 @@ export const App: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<PredictorViewTab>('timeline');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedTopicId, setSelectedTopicId] = useState<string>('');
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('topic') || '';
+    } catch {
+      return '';
+    }
+  });
   const [statusFilter, setStatusFilter] = useState<PredictionStatus | 'ALL'>('ALL');
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [onlyMoving, setOnlyMoving] = useState<boolean>(false);

@@ -8,6 +8,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { TopicCategoryMeta, TopicOverview } from '../types';
+import { InternalQuestOverlaySlot } from './InternalQuestOverlaySlot';
 
 export interface TopicsCatalogGridProps {
   categories: TopicCategoryMeta[];
@@ -141,6 +142,12 @@ export const TopicsCatalogGrid: React.FC<TopicsCatalogGridProps> = ({
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                       {topic.primaryPrediction}
                     </p>
+
+                    <InternalQuestOverlaySlot
+                      system="predictor"
+                      entityId={topic.topicId}
+                      className="pt-0.5"
+                    />
 
                     {latest && (
                       <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
