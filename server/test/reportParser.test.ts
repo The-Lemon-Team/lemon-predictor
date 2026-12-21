@@ -7,7 +7,7 @@ import { parseReportArtifact } from '../src/parser/reportParser.js';
 describe('reportParser on real Google Drive analytics reports', () => {
   const analyticsDir = path.join(PROJECT_ROOT, 'data', 'analytics');
 
-  it('parses all 7 real 2026-12-19 reports without quarantine errors', async () => {
+  it('parses all real analytics reports without quarantine errors and validates 2026-12-19 baseline', async () => {
     const topicDirs = await fs.readdir(analyticsDir, { withFileTypes: true });
     const parsedReports = [];
 
@@ -26,7 +26,7 @@ describe('reportParser on real Google Drive analytics reports', () => {
           sourcePath: fullPath,
           sourceOrigin: 'gdrive-cache',
           sourceMimeType:
-            dirent.name === 'topic_memory_safe_systems'
+            dirent.name === 'topic_memory_safe_systems' && file.startsWith('2026-12-19_')
               ? 'text/markdown'
               : 'application/vnd.google-apps.document',
         });
@@ -34,36 +34,42 @@ describe('reportParser on real Google Drive analytics reports', () => {
       }
     }
 
-    expect(parsedReports.length).toBe(7);
+    expect(parsedReports.length).toBeGreaterThanOrEqual(7);
 
     for (const report of parsedReports) {
       expect(report.needsReview).toBe(false);
-      expect(report.date).toBe('2026-12-19');
+      expect(report.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(report.progressScore).toBeGreaterThan(0);
       expect(report.progressScore).toBeLessThanOrEqual(100);
       expect(report.confidenceScore).toBeGreaterThan(0);
       expect(report.confidenceScore).toBeLessThanOrEqual(1);
+    }
+
+    const baselineReports = parsedReports.filter((r) => r.date === '2026-12-19');
+    expect(baselineReports.length).toBe(7);
+
+    for (const report of baselineReports) {
       expect(report.signals.length).toBeGreaterThan(0);
       expect(report.watchpoints.length).toBeGreaterThan(0);
       expect(report.summaryBullets.length).toBeGreaterThan(0);
     }
 
-    const pqc = parsedReports.find((r) => r.topicId === 'topic_post_quantum_crypto');
+    const pqc = baselineReports.find((r) => r.topicId === 'topic_post_quantum_crypto');
     expect(pqc?.predictionStatus).toBe('MET');
     expect(pqc?.progressScore).toBe(92);
     expect(pqc?.domainMetrics.pqc_traffic_share_pct).toBeTruthy();
     expect(pqc?.subPredictionsStatus.some((s) => s.status === 'PARTIALLY_MET')).toBe(true);
 
-    const wasm = parsedReports.find((r) => r.topicId === 'topic_wasm_cloud_runtimes');
+    const wasm = baselineReports.find((r) => r.topicId === 'topic_wasm_cloud_runtimes');
     expect(wasm?.quietDay).toBe(true);
     expect(wasm?.signals.length).toBeGreaterThan(0); // normalized from signals_24h
     expect(wasm?.domainMetrics.cloud_readiness_matrix).toBeTruthy();
 
-    const smr = parsedReports.find((r) => r.topicId === 'topic_ai_datacenter_energy_smr');
+    const smr = baselineReports.find((r) => r.topicId === 'topic_ai_datacenter_energy_smr');
     expect(smr?.confidenceScore).toBe(0.65); // normalized from "MEDIUM"
     expect(smr?.signals.length).toBeGreaterThan(0); // normalized from signals_24h
 
-    const reg = parsedReports.find((r) => r.topicId === 'topic_ai_regulation_copyright');
+    const reg = baselineReports.find((r) => r.topicId === 'topic_ai_regulation_copyright');
     expect(reg?.confidenceScore).toBe(0.65); // normalized from "medium"
     expect(reg?.domainMetrics.jurisdiction_focus).toEqual(['US', 'EU', 'UK']);
   });

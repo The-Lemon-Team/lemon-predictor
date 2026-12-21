@@ -113,6 +113,8 @@ export class HybridPredictionBus {
         skippedUnchanged = remoteRes.skippedUnchanged;
         errors.push(...remoteRes.errors);
         this.state.driveFiles = remoteRes.updatedDriveFiles;
+      } else {
+        await this.loadState();
       }
 
       const localRes = await this.scanLocalArtifacts();

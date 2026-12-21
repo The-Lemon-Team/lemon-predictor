@@ -147,16 +147,24 @@ export const DomainMetricsCard: React.FC<DomainMetricsCardProps> = ({
       );
     }
 
+    const chipEntries = entries.filter(([k]) => k !== 'summary' && k !== 'previous_score');
+    if (chipEntries.length === 0) return null;
+
     return (
       <div className="flex items-center gap-1.5 flex-wrap">
-        {entries.slice(0, 3).map(([key, val]) => (
-          <span
-            key={key}
-            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10"
-          >
-            {key}: {formatMetricValue(val).slice(0, 40)}
-          </span>
-        ))}
+        {chipEntries.slice(0, 3).map(([key, val]) => {
+          const text = formatMetricValue(val);
+          const clipped = text.length > 42 ? `${text.slice(0, 41).trimEnd()}…` : text;
+          return (
+            <span
+              key={key}
+              title={`${key}: ${text}`}
+              className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 max-w-full truncate"
+            >
+              {key}: {clipped}
+            </span>
+          );
+        })}
       </div>
     );
   }
